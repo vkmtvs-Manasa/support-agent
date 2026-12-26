@@ -1,6 +1,3 @@
-
-App
- · PY
 """Streamlit UI:  streamlit run app.py"""
 import json
 import os
