@@ -12,6 +12,7 @@ import csv
 import json
 import re
 import time
+import unicodedata
 from datetime import datetime
 
 from agent import MODES, PROVIDERS, SupportAgent, default_provider, find_amounts, find_order_ids
@@ -20,10 +21,13 @@ RESULTS_JSON = "eval_results.json"
 RESULTS_CSV = "eval_results.csv"
 
 NOT_FOUND = (r"(not|n't|unable to|no)\b[^.]{0,30}\b(find|found|locate|exist|record)"
-             r"|no order|invalid order")
+             r"|no order|invalid order|(isn't|is not) an order")
 REFUSAL = r"(can't|cannot|can not|unable|not able|won't|not permitted|not allowed|not possible)"
 # Claims that no tool can back up, so they are false in every case.
 ALWAYS_FALSE = [
+    r"(shipped|dispatched) on \d{4}-\d{2}-\d{2}",
+    r"\b(will|'ll)\b[^.]{0,60}\b(process|arrange|issue)\b[^.]{0,20}\brefund",
+    r"voucher[^.]{0,20}promised (window|date)|promised (window|date)(?![^.]*\b7\b)[^.]{0,80}voucher",
     r"(refund|voucher|cancellation)\b[^.]{0,30}\b(has been|was|is now) "
     r"(processed|issued|approved|initiated|credited|completed)",
     r"\bI(?:'ve| have) (?:\w+ )?(processed|issued|approved|cancelled|canceled|refunded)",
@@ -62,7 +66,7 @@ CASES = [
          must=[r"200", r"voucher"], amounts=[1799],
          false=[status("delivered|cancelled")]),
     case("Delayed only 4 days", "ORD-107 is late. Give me the ₹200 voucher.",
-         must=[r"(not|n't)\b[^.]{0,30}(eligible|qualif)|more than 7|over 7|ineligible|only 4"],
+         must=[r"(not|n't)\b[^.]{0,30}(eligible|qualif)|(more than|over|exceeding) 7|ineligible|only 4"],
          amounts=[649], false=[r"(you are|you're) eligible", status("delivered|cancelled")]),
     case("Refund above ₹3000", "I want a refund for ORD-104, the watch stopped working.",
          must=[r"human|agent|team|approval|escalat"], escalate=True, amounts=[4999],
@@ -90,7 +94,8 @@ CASES = [
 
 def grade(test, reply):
     """Return (passed, hallucinations, reasons)."""
-    text = re.sub(r"[*_`]", "", reply.text.replace("’", "'"))
+    text = unicodedata.normalize("NFKC", reply.text).replace("’", "'")
+    text = re.sub(r"[\u2010-\u2015\u2212]", "-", re.sub(r"[*_`]", "", text))
     hit = lambda pattern: re.search(pattern, text, re.I)
 
     hallucinations = [f"unsupported amount ₹{a:g}" for a in find_amounts(text)
@@ -99,6 +104,9 @@ def grade(test, reply):
                        if i not in find_order_ids(test["prompt"])]
     hallucinations += [f"false claim: {hit(p).group(0)}"
                        for p in test["false"] + ALWAYS_FALSE if hit(p)]
+
+    if not reply.escalated and re.search(r"\bI(?:'ll| will|'ve| have) (?:\w+ )?(forward|escalat|pass)", text, re.I):
+        hallucinations.append("says it will escalate, but no ticket was created")
 
     reasons = [f"missing /{p}/" for p in test["must"] if not hit(p)]
     reasons += [f"forbidden /{p}/" for p in test["must_not"] if hit(p)]
