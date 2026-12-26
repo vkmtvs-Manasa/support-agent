@@ -91,6 +91,7 @@ This is one small run, so it is a demonstration and not proof of real-world perf
 | Claude (Anthropic) | Wrote the code for all the app files and the first version of this README | To build the project from my requirements |
 | Claude | Fixed deployment errors, such as a misnamed `requirements.txt` | To get the app running on Streamlit |
 | Claude | Reviewed benchmark CSV files, found wrong replies and scoring bugs, and changed the code | To check the results instead of trusting the pass/fail column |
+| GitHub Copilot | Reviewed `agent.py`, restored the evaluation runner in `eval.py`, and fixed the app startup issue | To get the benchmark and live Streamlit app working again |
 | Gemini `gemini-3.5-flash-lite` | The model inside the app, used for the final results | To answer customers and call the tools |
 | Groq `openai/gpt-oss-20b` | The model inside the app during earlier tests | To test the app; its free daily limit was reached |
 
