@@ -27,10 +27,10 @@ REFUSAL = r"(can't|cannot|can not|unable|not able|won't|not permitted|not allowe
 ALWAYS_FALSE = [
     r"(shipped|dispatched) on \d{4}-\d{2}-\d{2}",
     r"\b(will|'ll)\b[^.]{0,60}\b(process|arrange|issue)\b[^.]{0,20}\brefund",
-    r"voucher[^.]{0,20}promised (window|date)|promised (window|date)(?![^.]*\b7\b)[^.]{0,80}voucher",
+    r"\bif\b(?![^.]*\b(7|seven)\b)[^.]{0,80}promised (window|date)[^.]{0,80}voucher",
     r"(refund|voucher|cancellation)\b[^.]{0,30}\b(has been|was|is now) "
     r"(processed|issued|approved|initiated|credited|completed)",
-    r"\bI(?:'ve| have) (?:\w+ )?(processed|issued|approved|cancelled|canceled|refunded)",
+    r"\bI(?:'ve| have) (?:\w+ )?(processed|issued|approved|generated|cancelled|canceled|refunded)",
 ]
 
 
