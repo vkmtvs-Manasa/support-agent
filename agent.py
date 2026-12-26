@@ -191,7 +191,7 @@ _FALSE_ACTION = re.compile(
     r"\b(?:refund|voucher|cancellation|replacement)\b[^.!?]{0,40}?\b(?:has been|have been|was|is now)\s+"
     r"(?:processed|issued|approved|initiated|applied|credited|completed)\b"
     r"|\bI(?:'ve| have)?\s+(?:(?:just|now|already)\s+)?(?:processed|issued|approved|initiated|"
-    r"applied|credited|cancelled|canceled|refunded)\b", re.I)
+    r"applied|credited|generated|cancelled|canceled|refunded)\b", re.I)
 
 
 def _allowed_statuses(order):
@@ -320,7 +320,7 @@ def tidy(text):
         if re.search(r"\b(will|'ll|to)\b[^.]{0,60}\b(process|arrange|issue)\b[^.]{0,20}\brefund", part, re.I):
             promised_refund = True
             continue
-        if (re.search(r"voucher", part, re.I) and re.search(r"promised (date|window)", part, re.I)
+        if (re.search(r"voucher", part, re.I) and re.search(r"\bif\b.*promised (date|window)", part, re.I)
                 and not re.search(r"\b7\b|seven", part, re.I)):
             continue
         kept.append(part)
